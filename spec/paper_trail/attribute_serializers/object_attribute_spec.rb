@@ -13,6 +13,12 @@ module PaperTrail
               described_class.new(PostgresUser).serialize(attrs)
               expect(attrs["post_ids"]).to eq [1, 2, 3]
             end
+
+            it "serializes a postgres array that uses normalizes into a plain array" do
+              attrs = { "tags" => %w[a b] }
+              described_class.new(PostgresUser).serialize(attrs)
+              expect(attrs["tags"]).to eq %w[a b]
+            end
           end
 
           describe "#deserialize" do

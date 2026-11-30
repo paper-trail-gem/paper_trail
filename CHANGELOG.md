@@ -15,7 +15,9 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- [#1566](https://github.com/paper-trail-gem/paper_trail/issues/1566) -
+  PostgreSQL array columns that use `normalizes` are now stored as plain arrays,
+  instead of Rails' internal `OID::Array::Data` struct
 
 ## 17.0.0 (2025-10-24)
 
