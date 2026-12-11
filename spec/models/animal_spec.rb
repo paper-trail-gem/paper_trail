@@ -50,6 +50,73 @@ RSpec.describe Animal, :versioning do
     expect(dog).to be_instance_of(Dog)
   end
 
+  describe "reifying ignored columns" do
+    let(:attributes) { { "species" => "NamelessAnimal", "name" => "Historical name" } }
+    let(:version) do
+      PaperTrail::Version.new(
+        item_type: "Animal",
+        event: "update",
+        object: PaperTrail.serializer.dump(attributes)
+      )
+    end
+
+    [false, true].each do |dup|
+      it "skips ignored columns with an inherited setter when dup is #{dup}" do
+        expect(NamelessAnimal.new).to respond_to(:name=)
+
+        reified = version.reify(dup: dup)
+
+        expect(reified).to be_an_instance_of(NamelessAnimal)
+        expect(reified.species).to eq("NamelessAnimal")
+        expect(reified).not_to have_attribute("name")
+        expect(version.object_deserialized).to eq(attributes)
+      end
+    end
+
+    it "skips ignored columns without a warning when reifying a destroyed record" do
+      logger = instance_spy(Logger)
+      allow(version).to receive(:logger).and_return(logger)
+      version.event = "destroy"
+
+      expect(version.reify).not_to have_attribute("name")
+      expect(logger).not_to have_received(:warn)
+    end
+
+    it "skips ignored columns stored with symbol keys" do
+      attributes[:name] = attributes.delete("name")
+
+      expect(version.reify(dup: true)).not_to have_attribute("name")
+      expect(version.object_deserialized).to eq(attributes)
+    end
+
+    it "restores an ignored column onto a record loaded through the STI base class" do
+      id = NamelessAnimal.create!.id
+      described_class.where(id: id).update_all(name: "Historical name")
+
+      # Loaded via the base class, the subclass instance still has `name`.
+      loaded = described_class.find(id)
+      expect(loaded).to be_an_instance_of(NamelessAnimal)
+      expect(loaded).to have_attribute("name")
+
+      loaded.paper_trail.save_with_version
+      version = loaded.versions.last
+      expect(version.object_deserialized["name"]).to eq("Historical name")
+
+      described_class.where(id: id).update_all(name: "Current name")
+
+      expect(version.reify[:name]).to eq("Historical name")
+    end
+
+    it "restores the column for a sibling subclass that does not ignore it" do
+      attributes["species"] = "Dog"
+
+      reified = version.reify(dup: true)
+
+      expect(reified).to be_an_instance_of(Dog)
+      expect(reified.name).to eq("Historical name")
+    end
+  end
+
   context "with callback-methods" do
     context "when only has_paper_trail set in super class" do
       let(:callback_cat) { Cat.create(name: "Markus") }
