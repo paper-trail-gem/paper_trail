@@ -1298,6 +1298,27 @@ class Post < ActiveRecord::Base
 end
 ```
 
+#### Leaving out `item_type`
+
+When a custom version class is used by only one model, every row's
+`item_type` holds the same value. Pass `item_type: false` to leave the column
+out:
+
+```ruby
+class Post < ActiveRecord::Base
+  has_paper_trail versions: { class_name: 'PostVersion' }, item_type: false
+end
+```
+
+The versions table then needs no `item_type` column, and can be indexed on
+`item_id` alone. `post.versions` and `version.item` use `item_id` only, so
+versions stay attached to their record if the model is later renamed.
+
+`item_type: false` raises `PaperTrail::Error` if used with
+`PaperTrail::Version`, or if another model already uses the same version class.
+Single table inheritance still works: `item` points at the base class, and
+`reify` builds the subclass from the inheritance column.
+
 ### 6.b. Custom Serializer
 
 By default, PaperTrail stores your changes as a `YAML` dump. You can override

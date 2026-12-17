@@ -11,7 +11,9 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Added
 
-- None
+- [#1568](https://github.com/paper-trail-gem/paper_trail/issues/1568) -
+  `has_paper_trail item_type: false` lets a model with its own version class
+  use a versions table without an `item_type` column.
 
 ### Fixed
 
