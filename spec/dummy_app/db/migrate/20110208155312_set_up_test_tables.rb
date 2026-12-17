@@ -125,6 +125,22 @@ class SetUpTestTables < ActiveRecord::Migration::Current
     end
     add_index :comment_versions, %i[item_type item_id]
 
+    # Uses custom versions table `gear_versions`, which has no `item_type`
+    # column because `Gear` uses `has_paper_trail item_type: false`.
+    create_table :gears, force: true do |t|
+      t.string :name
+      t.string :type # single table inheritance column
+    end
+    create_table :gear_versions, force: true do |t|
+      t.integer  :item_id, null: false
+      t.string   :event,   null: false
+      t.string   :whodunnit
+      t.text     :object
+      t.text     :object_changes
+      t.datetime :created_at, limit: 6
+    end
+    add_index :gear_versions, :item_id
+
     # Uses custom versions table `no_object_versions`.
     create_table :no_objects, force: true do |t|
       t.string :letter, null: false, limit: 1
