@@ -28,6 +28,17 @@ module PaperTrail
       is deprecated. Use `has_paper_trail versions: {class_name: %{class_name}}`
       instead. The hash you pass to `versions:` is now passed directly to `has_many`.
     STR
+    E_ITEM_TYPE_FALSE_DEFAULT_VERSION_CLASS = <<~STR.squish.freeze
+      %s uses `has_paper_trail item_type: false` with the default version class
+      PaperTrail::Version. `item_type: false` needs a custom version class that
+      only this model uses, e.g. `has_paper_trail item_type: false,
+      versions: { class_name: "%sVersion" }`.
+    STR
+    E_ITEM_TYPE_FALSE_SHARED_VERSION_CLASS = <<~STR.squish.freeze
+      %s cannot use %s, because %s already uses it with
+      `has_paper_trail item_type: false`. Without `item_type`, a version class
+      can only belong to one model.
+    STR
 
     def initialize(model_class)
       @model_class = model_class
@@ -129,6 +140,31 @@ module PaperTrail
       collection << value
     end
 
+    # Raises an error if another model set up the version class with
+    # `item_type: false`.
+    # @api private
+    def assert_version_class_not_owned_by_another_model
+      existing = version_class.reflect_on_association(:item)
+      return if existing.nil? || existing.polymorphic?
+      return if existing.class_name == @model_class.base_class.name
+
+      raise Error, format(
+        E_ITEM_TYPE_FALSE_SHARED_VERSION_CLASS,
+        @model_class, version_class, existing.class_name
+      )
+    end
+
+    # Raises an error if `item_type: false` is used with PaperTrail::Version.
+    # @api private
+    def assert_custom_version_class_for_item_type_false
+      return unless version_class == ::PaperTrail::Version
+
+      raise Error, format(
+        E_ITEM_TYPE_FALSE_DEFAULT_VERSION_CLASS,
+        @model_class, @model_class.base_class.name
+      )
+    end
+
     # Raises an error if the provided class is an `abstract_class`.
     # @api private
     def assert_concrete_activerecord_class(class_name)
@@ -180,12 +216,31 @@ module PaperTrail
       check_version_class_name(options)
       check_versions_association_name(options)
       scope = get_versions_scope(options)
+      item_key = options[:item_type] == false ? { foreign_key: :item_id } : { as: :item }
       @model_class.has_many(
         @model_class.versions_association_name,
         scope,
         class_name: @model_class.version_class_name,
-        as: :item,
+        **item_key,
         **options[:versions].except(:name, :scope)
+      )
+    end
+
+    # With `item_type: false`, the version class's `item` association points
+    # at this model instead of being polymorphic, so its table needs no
+    # `item_type` column.
+    #
+    # @api private
+    def define_item_association(options)
+      assert_version_class_not_owned_by_another_model
+      return unless options[:item_type] == false
+
+      assert_custom_version_class_for_item_type_false
+      version_class.belongs_to(
+        :item,
+        class_name: @model_class.base_class.name,
+        optional: true,
+        inverse_of: false
       )
     end
 
@@ -232,6 +287,7 @@ module PaperTrail
       @model_class.send :attr_accessor, :paper_trail_event
 
       define_has_many_versions(options)
+      define_item_association(options)
     end
 
     def setup_callbacks_from_options(options_on = [])
