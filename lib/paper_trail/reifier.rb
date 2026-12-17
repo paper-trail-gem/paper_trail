@@ -93,6 +93,8 @@ module PaperTrail
       def reify_attribute(k, v, model, version)
         if model.has_attribute?(k)
           model[k.to_sym] = v
+        elsif model.class.ignored_columns.include?(k.to_s)
+          # An STI subclass can ignore a column but still inherit its setter.
         elsif model.respond_to?(:"#{k}=")
           model.send(:"#{k}=", v)
         elsif version.logger
