@@ -118,6 +118,13 @@ if JsonVersion.table_exists?
           )
           expect(where_red_apple).to contain_exactly(fruit.versions[1])
         end
+
+        it "escapes values" do
+          fruit = Fruit.create!(name: "apple")
+          fruit.update!(name: "banana")
+          where_almost_apple = fruit.versions.where_object_changes(name: "app%e")
+          expect(where_almost_apple).to be_empty
+        end
       end
     end
   end

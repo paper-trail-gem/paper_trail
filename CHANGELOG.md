@@ -15,6 +15,7 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
+- Fix possible DoS when querying object changes.
 - Reification now skips ignored columns that are absent from the instance,
   preventing `ActiveModel::MissingAttributeError` when an STI subclass inherits
   a setter for an ignored column.
