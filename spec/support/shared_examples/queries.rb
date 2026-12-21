@@ -299,6 +299,15 @@ RSpec.shared_examples "queries" do |column_type, model, name_of_integer_column|
           record.versions.where_object_changes_from(name_of_integer_column => 100, name: "foobar")
         ).to eq([record.versions[2]])
       end
+
+      it "escapes values" do
+        record.update!(name: "foobar")
+        record.update!(name: "baz")
+
+        expect(
+          record.versions.where_object_changes_from(name: "f%%bar")
+        ).to be_empty
+      end
     end
   end
 
@@ -384,6 +393,15 @@ RSpec.shared_examples "queries" do |column_type, model, name_of_integer_column|
         expect(
           record.versions.where_object_changes_to(name_of_integer_column => -1)
         ).to eq([])
+      end
+
+      it "escapes values" do
+        record.update!(name: name)
+        record.update!(name: "foobar")
+
+        expect(
+          record.versions.where_object_changes_to(name: "f%%bar")
+        ).to be_empty
       end
     end
   end
