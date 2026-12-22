@@ -72,6 +72,7 @@ class SetUpTestTables < ActiveRecord::Migration::Current
         t.string     :name
         t.integer    :post_ids,    array: true
         t.datetime   :login_times, array: true, limit: 6
+        t.string     :tags,        array: true
         t.timestamps null: true, limit: 6
       end
     end

@@ -30,7 +30,30 @@ module PaperTrail
         # @api private
         def ar_pg_array?(obj)
           if defined?(::ActiveRecord::ConnectionAdapters::PostgreSQL::OID::Array)
-            obj.instance_of?(::ActiveRecord::ConnectionAdapters::PostgreSQL::OID::Array)
+            without_normalization(obj).instance_of?(
+              ::ActiveRecord::ConnectionAdapters::PostgreSQL::OID::Array
+            )
+          else
+            false
+          end
+        end
+
+        # `normalizes` wraps the attribute's type in a `NormalizedValueType`,
+        # which delegates to the original type, `cast_type`.
+        #
+        # @api private
+        def without_normalization(obj)
+          normalized_value_type?(obj) ? obj.cast_type : obj
+        end
+
+        # @api private
+        def normalized_value_type?(obj)
+          if defined?(::ActiveModel::Attributes::Normalization::NormalizedValueType)
+            # Rails >= 8.1
+            obj.instance_of?(::ActiveModel::Attributes::Normalization::NormalizedValueType)
+          elsif defined?(::ActiveRecord::Normalization::NormalizedValueType)
+            # Rails 7.1 - 8.0
+            obj.instance_of?(::ActiveRecord::Normalization::NormalizedValueType)
           else
             false
           end
