@@ -978,8 +978,11 @@ RSpec.describe Widget, :versioning do
       expect(widget.versions.count).to eq(1)
       widget.paper_trail.update_columns(name: "Bugle")
       expect(widget.versions.count).to eq(2)
-      expect(widget.versions.last.event).to(eq("update"))
-      expect(widget.versions.last.changeset[:name]).to eq([nil, "Bugle"])
+
+      version = widget.versions.last
+      expect(version.event).to(eq("update"))
+      expect(version.changeset[:name]).to eq([nil, "Bugle"])
+      expect(version.object_deserialized["name"]).to be_nil
     end
 
     it "uses current time for the version created_at" do
