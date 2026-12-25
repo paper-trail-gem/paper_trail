@@ -15,7 +15,7 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- Fix storing previous values in `object` when using `paper_trail.update_columns`
 
 ## 17.0.1 (2026-12-21)
 

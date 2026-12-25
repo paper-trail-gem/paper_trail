@@ -179,8 +179,8 @@ module PaperTrail
       attributes.each do |k, v|
         changes[k] = [@record[k], v]
       end
-      @record.update_columns(attributes)
       record_update_columns(changes)
+      @record.update_columns(attributes)
     end
 
     # Returns the object (not a Version) as it was at the given timestamp.
