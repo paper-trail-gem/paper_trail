@@ -110,6 +110,19 @@ module Family
           end
         end
       end
+
+      it "raises when item_type does not contain a model name" do
+        family = described_class.create(name: "Carter")
+        family.update(name: "Jackson")
+        version = family.versions.last
+
+        # Emulate incorrect value in item_type.
+        version.update_column(:item_type, "Array")
+
+        expect do
+          version.reify
+        end.to raise_error(PaperTrail::Error, /an ActiveRecord::Base model name/)
+      end
     end
 
     describe "#update" do

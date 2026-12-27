@@ -127,6 +127,12 @@ module PaperTrail
       # `spec/models/animal_spec.rb` and `spec/models/plant_spec.rb`
       def version_reification_class(version, attrs)
         clazz = version.item_type.constantize
+
+        unless clazz.is_a?(Class) && clazz < ActiveRecord::Base
+          raise Error, "Expected Version##{version.id} 'item_type' to include " \
+                       "an ActiveRecord::Base model name, got #{version.item_type}."
+        end
+
         inheritance_column_name = clazz.inheritance_column
         inher_col_value = attrs[inheritance_column_name]
         return clazz if inher_col_value.blank?
