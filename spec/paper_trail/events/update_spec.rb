@@ -33,7 +33,7 @@ module PaperTrail
             )
             carter.path_to_stardom = "Johnny"
             data = described_class.new(carter, false, true, nil).data
-            expect(data[:object_changes]).to be_nil
+            expect(data[:object_changes]).to be_present
           end
         end
       end

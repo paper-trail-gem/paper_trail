@@ -60,17 +60,6 @@ module PaperTrail
           data[:object_changes] = prepare_object_changes(changes)
         end
       end
-
-      # `touch` cannot record `object_changes` because rails' `touch` does not
-      # perform dirty-tracking. Specifically, methods from `Dirty`, like
-      # `saved_changes`, return the same values before and after `touch`.
-      #
-      # See https://github.com/rails/rails/issues/33429
-      #
-      # @api private
-      def record_object_changes?
-        !@is_touch && super
-      end
     end
   end
 end
