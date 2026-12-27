@@ -28,6 +28,7 @@ class SetUpTestTables < ActiveRecord::Migration::Current
 
     create_table :on_touch, force: true do |t|
       t.string :name, null: false
+      t.timestamps null: false, limit: 6
     end
 
     create_table :on_update, force: true do |t|

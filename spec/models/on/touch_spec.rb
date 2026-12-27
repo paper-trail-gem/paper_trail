@@ -26,6 +26,12 @@ module On
         record.touch
         expect(record.versions.last.reify.name).to eq("Alice")
       end
+
+      it "saves object_changes" do
+        record = described_class.create(name: "Alice")
+        record.touch
+        expect(record.versions.last.changeset.keys).to eq(["updated_at"])
+      end
     end
 
     describe "#update" do
