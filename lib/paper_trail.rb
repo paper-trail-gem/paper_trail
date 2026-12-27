@@ -116,7 +116,7 @@ module PaperTrail
     end
 
     def deprecator
-      @deprecator ||= ActiveSupport::Deprecation.new("16.0", "PaperTrail")
+      @deprecator ||= ActiveSupport::Deprecation.new("#{VERSION::MAJOR + 1}.0", "PaperTrail")
     end
   end
 end
