@@ -44,10 +44,9 @@ module PaperTrail
           values = []
           @attributes.each do |field, value|
             predicates.push(
-              "(object_changes->>? ILIKE ?)"
+              "((object_changes->?->1)::jsonb = ?::jsonb)"
             )
-            sanitized_value = @version_model_class.sanitize_sql_like(value.to_json)
-            values.push(field, "[%#{sanitized_value}]")
+            values.push(field, value.to_json)
           end
           sql = predicates.join(" and ")
           @version_model_class.where(sql, *values)
