@@ -16,6 +16,10 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 ### Fixed
 
 - Fix storing previous values in `object` when using `paper_trail.update_columns`
+- [#1572](https://github.com/paper-trail-gem/paper_trail/pull/1572) -
+  `where_object_changes_to` no longer returns changes to other numbers that end
+  with the given number, and `where_object_changes_from` and
+  `where_object_changes_to` find values that contain `&`, `<` or `>`
 
 ## 17.0.1 (2026-12-21)
 

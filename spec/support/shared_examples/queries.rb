@@ -308,6 +308,15 @@ RSpec.shared_examples "queries" do |column_type, model, name_of_integer_column|
           record.versions.where_object_changes_from(name: "f%%bar")
         ).to be_empty
       end
+
+      it "finds values with characters that are escaped in JSON" do
+        record.update!(name: "Tom & <Jerry>")
+        record.update!(name: "foobar")
+
+        expect(
+          record.versions.where_object_changes_from(name: "Tom & <Jerry>")
+        ).to eq([record.versions[1]])
+      end
     end
   end
 
@@ -402,6 +411,27 @@ RSpec.shared_examples "queries" do |column_type, model, name_of_integer_column|
         expect(
           record.versions.where_object_changes_to(name: "f%%bar")
         ).to be_empty
+      end
+
+      it "finds values with characters that are escaped in JSON" do
+        record.update!(name: "Tom & <Jerry>")
+        record.update!(name: "foobar")
+
+        expect(
+          record.versions.where_object_changes_to(name: "Tom & <Jerry>")
+        ).to eq([record.versions[0]])
+      end
+
+      it "does not find a number that only ends with the given number" do
+        record.update!(name: name, name_of_integer_column => 5)
+        record.update!(name_of_integer_column => 21)
+
+        expect(
+          record.versions.where_object_changes_to(name_of_integer_column => 1)
+        ).to be_empty
+        expect(
+          record.versions.where_object_changes_to(name_of_integer_column => 21)
+        ).to eq([record.versions[1]])
       end
     end
   end
