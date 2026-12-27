@@ -68,7 +68,7 @@ In the rare event you need a `console` in the `dummy_app`:
 ```
 cd spec/dummy_app
 cp config/database.mysql.yml config/database.yml
-BUNDLE_GEMFILE='../../gemfiles/rails_7.0.gemfile' bin/rails console -e test
+BUNDLE_GEMFILE='../../gemfiles/rails_7.1.gemfile' bin/rails console -e test
 ```
 
 ## Adding new schema

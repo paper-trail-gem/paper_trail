@@ -84,11 +84,6 @@ module PaperTrail
 
       # Reify onto `model` an attribute named `k` with value `v` from `version`.
       #
-      # `ObjectAttribute#deserialize` will return the mapped enum value and in
-      # Rails < 5, the []= uses the integer type caster from the column
-      # definition (in general) and thus will turn a (usually) string to 0
-      # instead of the correct value.
-      #
       # @api private
       def reify_attribute(k, v, model, version)
         if model.has_attribute?(k)
@@ -136,13 +131,7 @@ module PaperTrail
         inher_col_value = attrs[inheritance_column_name]
         return clazz if inher_col_value.blank?
 
-        # Rails 6.1 adds a public method for clients to use to customize STI classes. If that
-        # method is not available, fall back to using the private one
-        if clazz.public_methods.include?(:sti_class_for)
-          return clazz.sti_class_for(inher_col_value)
-        end
-
-        clazz.send(:find_sti_class, inher_col_value)
+        clazz.sti_class_for(inher_col_value)
       end
     end
   end

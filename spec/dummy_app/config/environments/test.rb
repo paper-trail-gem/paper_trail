@@ -15,21 +15,10 @@ Dummy::Application.configure do
   # example, `People.attribute_names` would return an empty array.
   config.eager_load = false
 
-  if config.respond_to?(:public_file_server)
-    config.public_file_server.enabled = true
-  elsif config.respond_to?(:serve_static_files=)
-    config.serve_static_files = true
-  else
-    config.serve_static_assets = true
-  end
-
-  if config.respond_to?(:public_file_server)
-    config.public_file_server.headers = {
-      "Cache-Control" => "public, max-age=3600"
-    }
-  else
-    config.static_cache_control = "public, max-age=3600"
-  end
+  config.public_file_server.enabled = true
+  config.public_file_server.headers = {
+    "Cache-Control" => "public, max-age=3600"
+  }
 
   # Show full error reports and disable caching
   config.consider_all_requests_local = true

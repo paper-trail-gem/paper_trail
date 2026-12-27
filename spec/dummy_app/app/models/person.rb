@@ -49,10 +49,5 @@ class Person < ApplicationRecord
     end
   end
 
-  # Rails 7.1 deprecates positional argument for coder
-  if Rails.gem_version >= Gem::Version.new("7.1")
-    serialize :time_zone, coder: TimeZoneSerializer.new
-  else
-    serialize :time_zone, TimeZoneSerializer.new
-  end
+  serialize :time_zone, coder: TimeZoneSerializer.new
 end
