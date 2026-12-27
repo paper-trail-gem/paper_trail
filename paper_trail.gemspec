@@ -66,7 +66,6 @@ has been destroyed.
   s.add_development_dependency "mutex_m", "~> 0.3.0"
 
   s.add_development_dependency "appraisal", "~> 2.5"
-  s.add_development_dependency "byebug", "~> 11.1"
   s.add_development_dependency "ffaker", "~> 2.20"
   s.add_development_dependency "generator_spec", "~> 0.9.4"
   s.add_development_dependency "memory_profiler", "~> 1.0.0"

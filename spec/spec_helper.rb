@@ -9,8 +9,6 @@ SimpleCov.start do
 end
 SimpleCov.minimum_coverage(ENV["DB"] == "postgres" ? 96.71 : 92.4)
 
-require "byebug"
-
 unless ENV["BUNDLE_GEMFILE"].match?(/rails_\d\.\d\.gemfile/)
   warn(
     "It looks like you're trying to run the PT test suite, but you're not " \
