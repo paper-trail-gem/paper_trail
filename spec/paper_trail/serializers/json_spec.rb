@@ -30,7 +30,7 @@ module PaperTrail
             matches = described_class.
               where_object_condition(PaperTrail::Version.arel_table[:object], :arg1, "Val 1")
             expect(matches.instance_of?(Arel::Nodes::Matches)).to(be(true))
-            expect(arel_value(matches.right)).to eq("%\"arg1\":\"Val 1\"%")
+            expect(matches.right.value).to eq("%\"arg1\":\"Val 1\"%")
           end
         end
 
@@ -39,7 +39,7 @@ module PaperTrail
             matches = described_class.
               where_object_condition(PaperTrail::Version.arel_table[:object], :arg1, nil)
             expect(matches.instance_of?(Arel::Nodes::Matches)).to(be(true))
-            expect(arel_value(matches.right)).to(eq("%\"arg1\":null%"))
+            expect(matches.right.value).to(eq("%\"arg1\":null%"))
           end
         end
 
@@ -52,10 +52,10 @@ module PaperTrail
             expect(disjunction).to be_an(Arel::Nodes::Or)
             dj_left = disjunction.left
             expect(dj_left).to be_an(Arel::Nodes::Matches)
-            expect(arel_value(dj_left.right)).to eq("%\"arg1\":-3.5,%")
+            expect(dj_left.right.value).to eq("%\"arg1\":-3.5,%")
             dj_right = disjunction.right
             expect(dj_right).to be_an(Arel::Nodes::Matches)
-            expect(arel_value(dj_right.right)).to eq("%\"arg1\":-3.5}%")
+            expect(dj_right.right.value).to eq("%\"arg1\":-3.5}%")
           end
         end
       end

@@ -15,21 +15,8 @@ module PaperTrail
 
       private
 
-      # Returns a hash mapping attributes to hashes that map strings to
-      # integers. Example:
-      #
-      # ```
-      # { "status" => { "draft"=>0, "published"=>1, "archived"=>2 } }
-      # ```
-      #
-      # ActiveRecord::Enum was added in AR 4.1
-      # http://edgeguides.rubyonrails.org/4_1_release_notes.html#active-record-enums
-      def defined_enums
-        @defined_enums ||= (@klass.respond_to?(:defined_enums) ? @klass.defined_enums : {})
-      end
-
       def deserialize(attr, val)
-        if defined_enums[attr] && val.is_a?(::String)
+        if @klass.defined_enums[attr] && val.is_a?(::String)
           # Because PT 4 used to save the string version of enums to `object_changes`
           val
         elsif val.is_a?(ActiveRecord::Type::Time::Value)

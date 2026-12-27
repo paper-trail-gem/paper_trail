@@ -10,7 +10,6 @@ end
 SimpleCov.minimum_coverage(ENV["DB"] == "postgres" ? 96.71 : 92.4)
 
 require "byebug"
-require_relative "support/pt_arel_helpers"
 
 unless ENV["BUNDLE_GEMFILE"].match?(/rails_\d\.\d\.gemfile/)
   warn(
@@ -40,7 +39,6 @@ RSpec.configure do |config|
     config.default_formatter = "doc"
   end
   config.order = :random
-  config.include PTArelHelpers
   Kernel.srand config.seed
 end
 

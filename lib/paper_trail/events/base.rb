@@ -64,9 +64,6 @@ module PaperTrail
           format(E_FORBIDDEN_METADATA_KEY, key, FORBIDDEN_METADATA_KEYS)
       end
 
-      # Rails 5.1 changed the API of `ActiveRecord::Dirty`. See
-      # https://github.com/paper-trail-gem/paper_trail/pull/899
-      #
       # @api private
       def attribute_changed_in_latest_version?(attr_name)
         if @in_after_callback
@@ -86,9 +83,6 @@ module PaperTrail
         end
       end
 
-      # Rails 5.1 changed the API of `ActiveRecord::Dirty`. See
-      # https://github.com/paper-trail-gem/paper_trail/pull/899
-      #
       # Event can be any of the three (create, update, destroy).
       #
       # @api private
@@ -160,9 +154,6 @@ module PaperTrail
         ignored.any? && changed_in_latest_version.intersect?(ignored)
       end
 
-      # Rails 5.1 changed the API of `ActiveRecord::Dirty`. See
-      # https://github.com/paper-trail-gem/paper_trail/pull/899
-      #
       # @api private
       def load_changes_in_latest_version
         if @in_after_callback
