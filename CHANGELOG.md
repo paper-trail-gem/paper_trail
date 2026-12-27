@@ -11,6 +11,7 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Added
 
+- Raise when trying to reify a version for a non-model class
 - Store `object_changes` for `touch` events
 
 ### Fixed
