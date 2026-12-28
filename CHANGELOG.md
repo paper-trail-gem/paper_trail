@@ -15,7 +15,7 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- Fix `where_object_changes` and `have_a_version_with_changes` on MySQL JSON columns
 
 ## 17.1.0 (2026-12-27)
 

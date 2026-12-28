@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-if ENV["DB"] == "postgres" && JsonVersion.table_exists?
+if JsonVersion.table_exists?
   RSpec.describe Fruit, :versioning do
     describe "have_a_version_with_changes matcher" do
       it "works with Fruit because Fruit uses JsonVersion" do
@@ -15,7 +15,20 @@ if ENV["DB"] == "postgres" && JsonVersion.table_exists?
         expect(banana).not_to have_a_version_with_changes(color: "Pink")
         expect(banana).not_to have_a_version_with_changes(color: "Yellow", name: "Kiwi")
       end
+
+      it "matches both sides of a change and requires all attributes in the same version" do
+        fruit = described_class.create!(name: "Apple", mass: 10)
+        fruit.update!(name: "Pear", mass: 20)
+        fruit.update!(name: "Plum")
+
+        expect(fruit.versions.where_object_changes(name: "Pear")).to eq(fruit.versions.last(2))
+        expect(fruit).to have_a_version_with_changes(name: "Apple", mass: 20)
+        expect(fruit).not_to have_a_version_with_changes(name: "Plum", mass: 10)
+        expect(fruit).not_to have_a_version_with_changes(mass: "20")
+      end
     end
+
+    next unless ENV["DB"] == "postgres"
 
     describe "queries of versions", :versioning do
       let!(:fruit) { described_class.create(name: "Apple", mass: 1, color: "green") }
