@@ -1083,7 +1083,7 @@ class Banana < Fruit
 end
 ```
 
-However, there is a known issue when reifying [associations](#associations),
+However, there is a known issue when reifying [associations](#4b-associations),
 see https://github.com/paper-trail-gem/paper_trail/issues/594
 
 ### 5.b. Configuring the `versions` Association
