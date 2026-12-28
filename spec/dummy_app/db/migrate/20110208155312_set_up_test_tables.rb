@@ -144,8 +144,10 @@ class SetUpTestTables < ActiveRecord::Migration::Current
     end
     add_index :no_object_versions, %i[item_type item_id]
 
-    if ENV["DB"] == "postgres"
+    if ENV["DB"] == "postgres" || mysql?
       %w[json jsonb].each do |j|
+        next if mysql? && j == "jsonb"
+
         table_name = j + "_versions"
         create_table table_name, force: true do |t|
           t.string   :item_type, null: false

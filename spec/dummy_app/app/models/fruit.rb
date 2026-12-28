@@ -2,7 +2,7 @@
 
 # See also `Vegetable` which uses `JsonbVersion`.
 class Fruit < ApplicationRecord
-  if ENV["DB"] == "postgres"
+  if %w[mysql postgres].include?(ENV["DB"])
     has_paper_trail versions: { class_name: "JsonVersion" }
   end
 
