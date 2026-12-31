@@ -33,6 +33,14 @@ module PaperTrail
         where item_type: item_type, item_id: item_id
       end
 
+      # False when the model was set up with `has_paper_trail item_type: false`,
+      # so `item` is not polymorphic and the table has no `item_type` column.
+      #
+      # @api private
+      def item_type?
+        reflect_on_association(:item).polymorphic?
+      end
+
       def creates
         where event: "create"
       end
@@ -309,6 +317,19 @@ module PaperTrail
       @index ||= RecordHistory.new(sibling_versions, self.class).index(self)
     end
 
+    # The class of the item this version belongs to, read from `item_type`, or
+    # from the `item` association when the model uses `item_type: false`. For
+    # single table inheritance this is the base class.
+    #
+    # @api private
+    def item_class
+      if self.class.item_type?
+        item_type.constantize
+      else
+        self.class.reflect_on_association(:item).klass
+      end
+    end
+
     private
 
     # @api private
@@ -375,7 +396,11 @@ module PaperTrail
 
     # @api private
     def sibling_versions
-      @sibling_versions ||= self.class.with_item_keys(item_type, item_id)
+      @sibling_versions ||= if self.class.item_type?
+                              self.class.with_item_keys(item_type, item_id)
+                            else
+                              self.class.where(item_id: item_id)
+                            end
     end
 
     # See docs section 2.e. Limiting the Number of Versions Created.

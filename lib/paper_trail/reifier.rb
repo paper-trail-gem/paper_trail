@@ -94,7 +94,7 @@ module PaperTrail
           model.send(:"#{k}=", v)
         elsif version.logger
           version.logger.warn(
-            "Attribute #{k} does not exist on #{version.item_type} (Version id: #{version.id})."
+            "Attribute #{k} does not exist on #{version.item_class} (Version id: #{version.id})."
           )
         end
       end
@@ -126,7 +126,7 @@ module PaperTrail
       # You can see these particular examples in action in
       # `spec/models/animal_spec.rb` and `spec/models/plant_spec.rb`
       def version_reification_class(version, attrs)
-        clazz = version.item_type.constantize
+        clazz = version.item_class
 
         unless clazz.is_a?(Class) && clazz < ActiveRecord::Base
           raise Error, "Expected Version##{version.id} 'item_type' to include " \
