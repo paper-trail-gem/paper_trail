@@ -46,6 +46,29 @@ module PaperTrail
         end
       end
 
+      context "when records of different models have the same id" do
+        let(:widget) { ::Widget.create!(id: animal.id, name: "a") }
+
+        before do
+          widget.update!(name: "b")
+          widget.update!(name: "c")
+        end
+
+        it "keeps the most recent version of each record" do
+          PaperTrail.clean_versions!
+          expect(animal.versions.reload.size).to(eq(1))
+          expect(widget.versions.reload.size).to(eq(1))
+          expect(PaperTrail::Version.count).to(eq(4))
+        end
+
+        it "keeps the requested number of versions of each record" do
+          PaperTrail.clean_versions!(keeping: 2, item_id: animal.id)
+          expect(animal.versions.reload.size).to(eq(2))
+          expect(widget.versions.reload.size).to(eq(2))
+          expect(PaperTrail::Version.count).to(eq(10))
+        end
+      end
+
       context "with the :date option" do
         it "only deletes versions created on the given date" do
           animal.versions.each do |ver|

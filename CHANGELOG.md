@@ -15,7 +15,9 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- `PaperTrail.clean_versions!` now groups versions by `item_type` and `item_id`.
+  Before, records of different models with the same id were cleaned as if they
+  were one record, which deleted versions that should have been kept.
 
 ## 17.1.0 (2026-12-27)
 
