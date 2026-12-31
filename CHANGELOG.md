@@ -15,7 +15,8 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- Fix `object_changes` of deferred `touch` events, e.g. from `belongs_to touch: true`,
+  repeating the changes of the previous save
 
 ## 17.1.0 (2026-12-27)
 
