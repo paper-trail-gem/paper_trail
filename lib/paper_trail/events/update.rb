@@ -60,6 +60,22 @@ module PaperTrail
           data[:object_changes] = prepare_object_changes(changes)
         end
       end
+
+      # A deferred touch, e.g. from `belongs_to touch: true`, skips rails'
+      # dirty-tracking. `saved_changes` still returns the changes of the
+      # previous save, which already have their own version.
+      #
+      # @api private
+      def record_object_changes?
+        !deferred_touch? && super
+      end
+
+      # See `ActiveRecord::TouchLater`.
+      #
+      # @api private
+      def deferred_touch?
+        @is_touch && @record.send(:has_defer_touch_attrs?)
+      end
     end
   end
 end

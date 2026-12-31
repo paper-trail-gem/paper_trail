@@ -34,6 +34,18 @@ module On
       end
     end
 
+    describe "#touch_later" do
+      it "does not save the changes of the previous save in object_changes" do
+        record = described_class.create(name: "Alice")
+        described_class.transaction do
+          record.update!(name: "Bob")
+          record.touch_later
+        end
+        expect(record.versions.count).to eq(1)
+        expect(record.versions.last.object_changes).to be_nil
+      end
+    end
+
     describe "#update" do
       it "does not create a version" do
         record = described_class.create(name: "Alice")
