@@ -19,7 +19,7 @@ module PaperTrail
     #
     def clean_versions!(options = {})
       options = { keeping: 1, date: :all }.merge(options)
-      gather_versions(options[:item_id], options[:date]).each do |_item_id, item_versions|
+      gather_versions(options[:item_id], options[:date]).each do |_item, item_versions|
         group_versions_by_date(item_versions).each do |_date, date_versions|
           # Remove the number of versions we wish to keep from the collection
           # of versions prior to destruction.
@@ -31,8 +31,9 @@ module PaperTrail
 
     private
 
-    # Returns a hash of versions grouped by the `item_id` attribute formatted
-    # like this: {:item_id => PaperTrail::Version}. If `item_id` or `date` is
+    # Returns a hash of versions grouped by the item they belong to, formatted
+    # like this: {[item_type, item_id] => [PaperTrail::Version]}. Records of
+    # different models can have the same `item_id`. If `item_id` or `date` is
     # set, versions will be narrowed to those pointing at items with those ids
     # that were created on specified date. Versions are returned in
     # chronological order.
@@ -47,7 +48,7 @@ module PaperTrail
       # If `versions` has not been converted to an ActiveRecord::Relation yet,
       # do so now.
       versions = PaperTrail::Version.all if versions == PaperTrail::Version
-      versions.group_by(&:item_id)
+      versions.group_by { |v| v.values_at(:item_type, :item_id) }
     end
 
     # Given an array of versions, returns a hash mapping dates to arrays of
