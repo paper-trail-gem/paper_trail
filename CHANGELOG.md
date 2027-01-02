@@ -15,7 +15,8 @@ recommendations of [keepachangelog.com](http://keepachangelog.com/).
 
 ### Fixed
 
-- None
+- Fix `NoMethodError` in `paper_trail.versions_between` when the versions
+  association has a custom name
 
 ## 17.1.0 (2026-12-27)
 
