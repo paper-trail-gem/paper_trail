@@ -30,6 +30,20 @@ RSpec.describe Document, :versioning do
     end
   end
 
+  describe "#paper_trail.versions_between" do
+    it "returns the expected documents" do
+      doc = described_class.create(name: "Doc 1")
+      doc.update(name: "Doc 2")
+      doc.update(name: "Doc 3")
+      doc.paper_trail_versions[0].update(created_at: 30.days.ago)
+      doc.paper_trail_versions[1].update(created_at: 15.days.ago)
+      doc.paper_trail_versions[2].update(created_at: 1.day.ago)
+      expect(
+        doc.paper_trail.versions_between(20.days.ago, 10.days.ago).map(&:name)
+      ).to(eq(["Doc 2"]))
+    end
+  end
+
   describe "#paper_trail_versions" do
     it "returns the expected version records" do
       doc = described_class.create

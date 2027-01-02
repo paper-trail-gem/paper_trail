@@ -194,7 +194,7 @@ module PaperTrail
 
     # Returns the objects (not Versions) as they were between the given times.
     def versions_between(start_time, end_time)
-      versions = send(@record.class.versions_association_name).between(start_time, end_time)
+      versions = @record.send(@record.class.versions_association_name).between(start_time, end_time)
       versions.collect { |version| version_at(version.created_at) }
     end
 
